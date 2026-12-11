@@ -23,16 +23,22 @@
 
     <main class="main-content">
         <div class="home-container">
-            <h1 style="">Bun venit la PyCook!</h1>
+            <h1>Bun venit la PyCook!</h1>
             <p class="subtitle">Găsește rețete rapide din ce ai prin frigider sau adaugă propriile tale preparate.</p>
 
-            <form method="GET" style="display:flex; gap:10px; justify-content:center; align-items:center; flex-wrap:wrap; margin:20px 0;">
-                <label for="max_kcal">Maxim</label>
-                <input type="number" id="max_kcal" name="max_kcal" min="1" step="any" placeholder="ex: 500"
-                    value="{{ max_kcal|floatformat:-1 }}" style="width:120px;">
-                <span>kcal</span>
-                <button class="enter" type="submit" style="width:auto; margin:0;">Filtrează</button>
-                {% if max_kcal %}<a href="{% url 'home' %}">Șterge filtrul</a>{% endif %}
+            <form method="GET" class="home-kcal-form">
+                <div class="inputBox home-kcal-input">
+                    <input type="number" id="max_kcal" name="max_kcal" min="1" step="any" placeholder=" "
+                           value="{{ max_kcal|floatformat:-1 }}">
+                    <span>Max kcal</span>
+                </div>
+
+                <div class="home-kcal-actions">
+                    <button class="enter home-kcal-btn" type="submit">Filtrează</button>
+                    {% if max_kcal %}
+                        <a href="{% url 'home' %}" class="enter home-kcal-reset">Șterge filtrul</a>
+                    {% endif %}
+                </div>
             </form>
 
             <div class="recipes-grid">
