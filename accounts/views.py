@@ -23,6 +23,9 @@ class RegisterView(generics.CreateAPIView):
 
 #functia care preia datele din formularul HTML de inregistrare
 def register_page_view(request):
+    if request.user.is_authenticated:
+        return redirect('home')
+
     error=None
     if request.method == 'POST':
         username = request.POST.get('username','').strip() #strip() scoate spatiile de la capete
@@ -45,6 +48,9 @@ from django.contrib.auth import authenticate, login as auth_login
 
 #functia care preia datele din formularul HTML de login
 def login_page_view(request):
+    if request.user.is_authenticated:
+        return redirect('home')
+
     error=None
     if request.method == 'POST':
         username = request.POST.get('username')
