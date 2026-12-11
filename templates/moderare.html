@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Moderare - PyCook{% endblock %}
+
+{% block content %}
+<h2>Rețete în așteptare</h2>
+
+{% for r in retete %}
+  <div class="card">
+    <h3>{{ r.titlu }}</h3>
+    <p>{{ r.calorii_totale }} kcal · sursa: {{ r.get_sursa_display }}</p>
+    <form method="POST">
+      {% csrf_token %}
+      <input type="hidden" name="reteta_id" value="{{ r.id }}">
+      <button type="submit" name="actiune" value="aproba">Aprobă</button>
+      <button type="submit" name="actiune" value="respinge">Respinge</button>
+    </form>
+  </div>
+{% empty %}
+  <p>Nicio rețetă în așteptare.</p>
+{% endfor %}
+{% endblock %}
