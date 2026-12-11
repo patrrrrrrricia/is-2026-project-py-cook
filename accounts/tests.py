@@ -4,7 +4,7 @@ from rest_framework_simplejwt.tokens import AccessToken
 from rest_framework_simplejwt.settings import api_settings
 from .models import CustomUser
 
-# Create your tests here.
+
 class SecuritateTests(APITestCase):
 
     def setUp(self):
@@ -61,3 +61,42 @@ class SecuritateTests(APITestCase):
         # Scenariul 7: un utilizator autentificat cu rol 'admin' are acces la ruta de moderare (200).
         self.autentifica(self.admin)
         self.assertEqual(self.client.get('/api/accounts/moderare/').status_code, 200)
+
+    def test_register_pagina_username_duplicat(self):
+        # Scenariul 8: inregistrarea din pagina web cu un username deja folosit
+        # nu creeaza un al doilea cont si ramane pe pagina (200), cu mesaj de eroare.
+        r = self.client.post('/register/', {'username': 'user1', 'password': 'Parola123!'})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(CustomUser.objects.filter(username='user1').count(), 1)
+
+    def test_register_api_parola_slaba(self):
+        # Scenariul 9: inregistrarea prin API cu o parola slaba ("123") este refuzata (400)
+        # si contul nu se creeaza.
+        r = self.client.post('/api/accounts/register/',
+                             {'username': 'slab1', 'password': '123'},
+                             format='json')
+        self.assertEqual(r.status_code, 400)
+        self.assertFalse(CustomUser.objects.filter(username='slab1').exists())
+
+    def test_register_pagina_parola_slaba(self):
+        # Scenariul 10: inregistrarea din pagina web cu o parola slaba ramane pe pagina (200),
+        # cu mesaj de eroare, si contul nu se creeaza.
+        r = self.client.post('/register/', {'username': 'slab2', 'password': '123'})
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(CustomUser.objects.filter(username='slab2').exists())
+
+    def test_pagina_principala_cere_login(self):
+        # Scenariul 11: un vizitator neautentificat care deschide pagina principala
+        # este redirectionat la pagina de login.
+        r = self.client.get('/')
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(r.url, '/login/')
+
+    def test_logout_din_browser(self):
+        # Scenariul 12: dupa logout din browser, utilizatorul este trimis la login,
+        # iar pagina principala ii cere din nou autentificarea.
+        self.client.login(username='user1', password='Parola123!')
+        r = self.client.get('/logout/')
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(r.url, '/login/')
+        self.assertEqual(self.client.get('/').url, '/login/')
