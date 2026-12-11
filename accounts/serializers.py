@@ -6,14 +6,14 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CustomUser
-        fields=('username','email', 'password', 'rol')
+        fields=('username','email', 'password') #fara rol
 
     def create(self, validated_data):
-        #fct create_user cripteaza automat parola cu hash (securizat)
+        #fct create_user face hash la parola (securizat)
+        #rolul primeste automat 'user' din model
         user=CustomUser.objects.create_user(
             username=validated_data['username'], #camp ogligatoriu
             email=validated_data.get('email', ''), #camp optional
             password=validated_data['password'],
-            rol=validated_data.get('rol', 'user') #se atribuie automat user
         )
         return user
