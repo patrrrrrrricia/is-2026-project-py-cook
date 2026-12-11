@@ -1,14 +1,15 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import get_user_model
 from rest_framework import generics, status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
 from .models import CustomUser
 from .serializers import RegisterSerializer
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
+from recipes.models import Recipe
+from .permissions import IsAdminRole
 
 User = get_user_model()
 
@@ -58,3 +59,31 @@ class LogoutView(APIView):
         except TokenError:
             return Response({'detail': 'Token invalid sau deja folosit!'}, status=400)
         return Response({'detail': 'Logout reusit!'}, status=200)
+
+class PendingRecipesView(APIView):
+    #logat (401), admin (403)
+    permission_classes = (IsAuthenticated, IsAdminRole)
+
+    def get(self, request):
+        retete=Recipe.objects.filter(status='PENDING').values(
+            'id',
+            'titlu',
+            'calorii_totale',
+            'sursa',
+            'data_crearii'
+        )
+        return Response(list(retete))
+
+class ModerateRecipeView(APIView):
+    permission_classes = (IsAuthenticated, IsAdminRole)
+
+    def post(self, request, pk, actiune):
+        reteta=get_object_or_404(Recipe, pk=pk) #404 daca nu exista
+        if actiune=='aproba':
+            reteta.status = 'APPROVED'
+        elif actiune=='respinge':
+            reteta.status='REJECTED'
+        else:
+            return Response({'detail': 'Actiune necunoscuta!'}, status=400)
+        reteta.save(update_fields=['status'])
+        return Response({'id': reteta.id, 'status': reteta.status})

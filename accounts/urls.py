@@ -3,7 +3,7 @@ from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
-from .views import RegisterView, LogoutView
+from .views import RegisterView, LogoutView, PendingRecipesView, ModerateRecipeView
 
 urlpatterns = [
     # Ruta pentru API-ul de inregistrare (JSON)
@@ -14,4 +14,7 @@ urlpatterns = [
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
     path('logout/', LogoutView.as_view(), name='logout'),
+
+    path('moderare/', PendingRecipesView.as_view(), name='moderare_lista'),
+    path('moderare/<int:pk>/<str:actiune>/', ModerateRecipeView.as_view(), name='moderare_actiune'),
 ]
