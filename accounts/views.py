@@ -21,16 +21,21 @@ class RegisterView(generics.CreateAPIView):
 
 #functia care preia datele din formularul HTML de inregistrare
 def register_page_view(request):
+    error=None
     if request.method == 'POST':
-        username = request.POST.get('username')
-        email = request.POST.get('email','') #optional: gol daca nu e completat
-        password = request.POST.get('password')
+        username = request.POST.get('username','').strip() #strip() scoate spatiile de la capete
+        email = request.POST.get('email','').strip() #optional: gol daca nu e completat
+        password = request.POST.get('password','')
 
-        if username and password:
+        if not username or not password:
+            error='Completeaza username-ul si parola!'
+        elif User.objects.filter(username=username).exists():
+            error='Acest username este deja folosit!'
+        else:
             User.objects.create_user(username=username, email=email, password=password)
             return redirect('login')
 
-    return render(request, 'register.html')
+    return render(request, 'register.html', {'error': error})
 from django.contrib.auth import authenticate, login as auth_login
 
 #functia care preia datele din formularul HTML de login
