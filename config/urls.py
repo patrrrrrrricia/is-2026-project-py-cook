@@ -3,6 +3,7 @@ from django.urls import path, include
 from django.views.generic import TemplateView
 from recipes.views import salveaza_reteta, search_ingredients_view, home_view
 from accounts.views import register_page_view, login_page_view, moderare_page_view
+from assistant.views import genereaza_reteta_ai_view, reteta_ai_view
 
 urlpatterns = [
     # Paginile site-ului legate dinamic
@@ -13,6 +14,8 @@ urlpatterns = [
     path('register/', register_page_view, name='register'),
     path('login/', login_page_view, name='login'),
     path('moderare/', moderare_page_view, name='moderare'),
+    path('ai/genereaza/', genereaza_reteta_ai_view, name='generate_ai'),
+    path('ai/reteta/<int:pk>/', reteta_ai_view, name='reteta_ai'),
 
     # Admin și API
     path('admin/', admin.site.urls),

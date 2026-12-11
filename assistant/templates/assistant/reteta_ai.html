@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ reteta.titlu }} - PyCook</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="icon" href="{% static 'images/pycook.png' %}" type="image/png">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">PyCook</div>
+        <nav>
+            <a href="{% url 'home' %}">HOME</a>
+            <a href="{% url 'search_ingredients' %}">SEARCH INGREDIENTS</a>
+            <a href="{% url 'add_recipe' %}">ADD RECIPE</a>
+            <a href="{% url 'register' %}">REGISTER</a>
+            <a href="{% url 'login' %}" class="btn-login">LOGIN</a>
+        </nav>
+    </header>
+
+    <main class="main-content">
+        <div class="home-container">
+
+            {% for mesaj in messages %}
+                <p class="mesaj {{ mesaj.tags }}" style="text-align: center;">{{ mesaj }}</p>
+            {% endfor %}
+
+            <h1 style="color: #3B2F2A; font-size: 2rem; margin-bottom: 10px;">{{ reteta.titlu }}</h1>
+            <p class="subtitle">
+                Generată cu AI · {{ reteta.calorii_totale|floatformat:0 }} kcal · {{ reteta.timp_preparare_min }} min ·
+                <span class="badge {{ reteta.status|lower }}">{{ reteta.get_status_display }}</span>
+            </p>
+
+            {% if reteta.status == 'PENDING' %}
+                <p style="text-align: center; color: #666;">Rețeta va apărea pentru toți utilizatorii după ce o aprobă un administrator.</p>
+            {% endif %}
+
+            <div class="recipe-card" style="max-width: 640px; margin: 20px auto; text-align: left;">
+                <h3>Ingrediente</h3>
+                <ul>
+                    {% for ri in ingrediente %}
+                        <li>{{ ri.ingredient.nume }} – {{ ri.cantitate_grame|floatformat:0 }} g</li>
+                    {% endfor %}
+                </ul>
+
+                <h3>Mod de preparare</h3>
+                <div>{{ reteta.pasi_preparare|linebreaks }}</div>
+            </div>
+
+            <p style="text-align: center;"><a href="{% url 'search_ingredients' %}">← Înapoi la căutare</a></p>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 PyCook - Emilia - Iuliana - Gabriela - Patricia</p>
+    </footer>
+
+</body>
+</html>
