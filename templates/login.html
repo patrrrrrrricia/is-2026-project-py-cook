@@ -31,14 +31,14 @@
                 <form method="POST" style="display: flex; flex-direction: column; align-items: center; width: 100%; gap: 20px;">
                     {% csrf_token %}
                     <a class="login" style="margin-bottom: 10px;">LOG IN</a>
-
+                    {% if error %}<p style="color: red;">{{ error }}</p>{% endif %}
                     <div class="inputBox" style="width: 100%;">
-                        <input type="text" required="required">
+                        <input type="text" name="username" required="required">
                         <span class="user">Username</span>
                     </div>
 
                     <div class="inputBox" style="width: 100%;">
-                        <input type="password" required="required">
+                        <input type="password" name="password" required="required">
                         <span>Password</span>
                     </div>
 
