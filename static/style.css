@@ -1,3 +1,6 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'style.css' %}">
+
 /* paleta de culori si stil general */
 body {
     margin: 0;
@@ -93,7 +96,7 @@ body {
     font-size: 1.1rem;
 }
 
-/* grid pentru aranjarea cardurilor de retete in pagina */
+/* grid pentru cardurile de retete in pagina */
 .recipes-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -211,7 +214,7 @@ footer:hover {
     margin-bottom: 6px;
 }
 
-/* linie neterminata (doar stanga si jos) la toate cele 3 campuri */
+/* linie neterminata (doar stanga si jos) la toate campurile */
 .inputBox input {
     width: 100%;
     padding: 12px 10px;
@@ -223,11 +226,11 @@ footer:hover {
     color: #3B2F2A;
     font-size: 1em;
     background: transparent;
-    transition: 0.3s ease;
+    transition: all 0.45s ease;
     box-sizing: border-box;
 }
 
-/* eticheta la fel la toate cele 3 campuri */
+/* eticheta la fel la toate campurile, cu miscare lina spre mijloc sus */
 .inputBox span {
     position: absolute;
     left: 12px;
@@ -238,25 +241,30 @@ footer:hover {
     font-size: 12px;
     color: #7A6258;
     text-transform: uppercase;
-    transition: 0.3s ease;
+    transition: all 0.45s ease;
     letter-spacing: 3px;
     border-radius: 6px;
     background: transparent;
+    white-space: nowrap;
 }
 
 /* animatia activa la focus sau cand are text scris (inclusiv email optional) */
 .inputBox input:focus,
+.inputBox input:valid,
+.inputBox input[data-filled="true"],
 .inputBox input[type="text"][name="email"]:not(:placeholder-shown) {
     border: 2px solid #62222f;
     border-radius: 10px;
 }
 
-.inputBox input:focus~span,
-.inputBox input[type="text"][name="email"]:not(:placeholder-shown)~span {
+.inputBox input:focus ~ span,
+.inputBox input:valid ~ span,
+.inputBox input[data-filled="true"] ~ span,
+.inputBox input[type="text"][name="email"]:not(:placeholder-shown) ~ span {
     top: 0;
-    left: auto;
-    right: 12px;
-    transform: translateY(-50%);
+    left: 50%;
+    right: auto;
+    transform: translate(-50%, -50%);
     font-size: 0.75em;
     padding: 4px 10px;
     background: #62222f;
@@ -282,6 +290,60 @@ footer:hover {
 }
 
 .enter:hover {
+    background-color: #62222f;
+    color: #FBF7F4;
+    box-shadow: 4px 4px 12px rgba(98, 34, 47, 0.3);
+}
+
+/* filtru calorii pe home: linie lunga + spatiu + butoane la fel */
+.home-kcal-form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    margin: 24px auto 34px auto;
+}
+
+.home-kcal-input {
+    width: 500px;
+    max-width: 100%;
+    margin-bottom: 0;
+}
+
+.home-kcal-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.home-kcal-btn,
+a.home-kcal-reset {
+    width: auto;
+    height: 45px;
+    padding: 0 22px;
+    margin-bottom: 0;
+    border-radius: 10px;
+    border: 2px solid #62222f;
+    background-color: transparent;
+    color: #3B2F2A;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.home-kcal-btn:hover,
+a.home-kcal-reset:hover {
     background-color: #62222f;
     color: #FBF7F4;
     box-shadow: 4px 4px 12px rgba(98, 34, 47, 0.3);
@@ -371,7 +433,7 @@ body:has(.dark-mode-toggle:checked) .home-container .subtitle {
     fill: #FBF7F4 !important;
 }
 
-/* containerul care pozitionează elementele artistice deasupra footer-ului */
+/* containerul care pozitionează elementele artistice de deasupra footer-ului */
 .artistic-footer-container {
     display: flex;
     justify-content: space-between;
