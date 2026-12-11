@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import get_user_model
 from rest_framework import generics, status
-from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from .models import CustomUser
 from .serializers import RegisterSerializer
 from rest_framework.views import APIView
@@ -23,10 +23,11 @@ class RegisterView(generics.CreateAPIView):
 def register_page_view(request):
     if request.method == 'POST':
         username = request.POST.get('username')
+        email = request.POST.get('email','') #optional: gol daca nu e completat
         password = request.POST.get('password')
 
         if username and password:
-            User.objects.create_user(username=username, password=password)
+            User.objects.create_user(username=username, email=email, password=password)
             return redirect('login')
 
     return render(request, 'register.html')
