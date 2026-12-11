@@ -11,6 +11,8 @@ from rest_framework_simplejwt.exceptions import TokenError
 from recipes.models import Recipe
 from .permissions import IsAdminRole
 from django.http import HttpResponseForbidden
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 
 User = get_user_model()
 
@@ -32,9 +34,12 @@ def register_page_view(request):
         elif User.objects.filter(username=username).exists():
             error='Acest username este deja folosit!'
         else:
-            User.objects.create_user(username=username, email=email, password=password)
-            return redirect('login')
-
+            try:
+                validate_password(password) #aplica regula django pt parole
+                User.objects.create_user(username=username, email=email, password=password)
+                return redirect('login')
+            except ValidationError as e:
+                error=' '.join(e.messages) #toate motivele, intr un singur mesaj
     return render(request, 'register.html', {'error': error})
 from django.contrib.auth import authenticate, login as auth_login
 
