@@ -10,6 +10,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
 from recipes.models import Recipe
 from .permissions import IsAdminRole
+from django.http import HttpResponseForbidden
 
 User = get_user_model()
 
@@ -87,3 +88,22 @@ class ModerateRecipeView(APIView):
             return Response({'detail': 'Actiune necunoscuta!'}, status=400)
         reteta.save(update_fields=['status'])
         return Response({'id': reteta.id, 'status': reteta.status})
+
+def moderare_page_view(request):
+    if not request.user.is_authenticated:
+        return redirect('login')
+    if request.user.rol!='admin':
+        return HttpResponseForbidden('Doar administratorii au acces aici!')
+
+    if request.method == 'POST':
+        reteta=get_object_or_404(Recipe, pk=request.POST.get('reteta_id'))
+        actiune=request.POST.get('actiune')
+        if actiune=='aproba':
+            reteta.status = 'APPROVED'
+        elif actiune=='respinge':
+            reteta.status = 'REJECTED'
+        reteta.save(update_fields=['status'])
+        return redirect('moderare')
+
+    retete=Recipe.objects.filter(status='PENDING')
+    return render(request, 'moderare.html', {'retete': retete})
