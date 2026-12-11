@@ -13,7 +13,7 @@ class RegisterView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
 
 
-# Funcția care preia datele din formularul HTML de înregistrare
+#functia care preia datele din formularul HTML de inregistrare
 def register_page_view(request):
     if request.method == 'POST':
         username = request.POST.get('username')
@@ -26,19 +26,18 @@ def register_page_view(request):
     return render(request, 'register.html')
 from django.contrib.auth import authenticate, login as auth_login
 
-# Funcția care preia datele din formularul HTML de login
+#functia care preia datele din formularul HTML de login
 def login_page_view(request):
+    error=None
     if request.method == 'POST':
         username = request.POST.get('username')
         password = request.POST.get('password')
 
-        # Autentificăm utilizatorul folosind modelul CustomUser
+        #autentificam utilizatorul folosind modelul CustomUser
         user = authenticate(request, username=username, password=password)
         if user is not None:
             auth_login(request, user)
-            return redirect('home')  # Te duce pe pagina principală după login reușit
-        else:
-            # Poți afișa o eroare dacă datele sunt greșite
-            pass
+            return redirect('home')  #dupa un login reusit duce pe pagina principala
+        error='Username sau parola gresita!'
 
-    return render(request, 'login.html')
+    return render(request, 'login.html', {'error': error})
