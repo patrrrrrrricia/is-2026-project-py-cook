@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, authenticate, login as auth_login, logout as auth_logout
 from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from .models import CustomUser
@@ -44,7 +44,6 @@ def register_page_view(request):
             except ValidationError as e:
                 error=' '.join(e.messages) #toate motivele, intr un singur mesaj
     return render(request, 'register.html', {'error': error})
-from django.contrib.auth import authenticate, login as auth_login
 
 #functia care preia datele din formularul HTML de login
 def login_page_view(request):
@@ -124,3 +123,8 @@ def moderare_page_view(request):
 
     retete=Recipe.objects.filter(status='PENDING')
     return render(request, 'moderare.html', {'retete': retete})
+
+#functia care inchide sesiunea din browser
+def logout_page_view(request):
+    auth_logout(request)        # browserul uita cine esti
+    return redirect('login')
