@@ -1,9 +1,16 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import get_user_model
-from rest_framework import generics
-from rest_framework.permissions import AllowAny
+from rest_framework import generics, status
+from rest_framework.permissions import AllowAny, IsAuthenticated, IsAdminUser
 from .models import CustomUser
 from .serializers import RegisterSerializer
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.exceptions import TokenError
+from recipes.models import Recipe
+from .permissions import IsAdminRole
+from django.http import HttpResponseForbidden
 
 User = get_user_model()
 
@@ -12,8 +19,7 @@ class RegisterView(generics.CreateAPIView):
     permission_classes = (AllowAny,)
     serializer_class = RegisterSerializer
 
-
-# Funcția care preia datele din formularul HTML de înregistrare
+#functia care preia datele din formularul HTML de inregistrare
 def register_page_view(request):
     if request.method == 'POST':
         username = request.POST.get('username')
@@ -26,19 +32,78 @@ def register_page_view(request):
     return render(request, 'register.html')
 from django.contrib.auth import authenticate, login as auth_login
 
-# Funcția care preia datele din formularul HTML de login
+#functia care preia datele din formularul HTML de login
 def login_page_view(request):
+    error=None
     if request.method == 'POST':
         username = request.POST.get('username')
         password = request.POST.get('password')
 
-        # Autentificăm utilizatorul folosind modelul CustomUser
+        #autentificam utilizatorul folosind modelul CustomUser
         user = authenticate(request, username=username, password=password)
         if user is not None:
             auth_login(request, user)
-            return redirect('home')  # Te duce pe pagina principală după login reușit
-        else:
-            # Poți afișa o eroare dacă datele sunt greșite
-            pass
+            return redirect('home')  #dupa un login reusit duce pe pagina principala
+        error='Username sau parola gresita!'
 
-    return render(request, 'login.html')
+    return render(request, 'login.html', {'error': error})
+
+class LogoutView(APIView):
+    permission_classes = (IsAuthenticated,) #doar cine e autentificat
+
+    def post(self, request):
+        refresh=request.data.get('refresh')
+        if not refresh:
+            return Response({'detail': 'Trimite token-ul refresh!'}, status=400)
+        try:
+            RefreshToken(refresh).blacklist()
+        except TokenError:
+            return Response({'detail': 'Token invalid sau deja folosit!'}, status=400)
+        return Response({'detail': 'Logout reusit!'}, status=200)
+
+class PendingRecipesView(APIView):
+    #logat (401), admin (403)
+    permission_classes = (IsAuthenticated, IsAdminRole)
+
+    def get(self, request):
+        retete=Recipe.objects.filter(status='PENDING').values(
+            'id',
+            'titlu',
+            'calorii_totale',
+            'sursa',
+            'data_crearii'
+        )
+        return Response(list(retete))
+
+class ModerateRecipeView(APIView):
+    permission_classes = (IsAuthenticated, IsAdminRole)
+
+    def post(self, request, pk, actiune):
+        reteta=get_object_or_404(Recipe, pk=pk) #404 daca nu exista
+        if actiune=='aproba':
+            reteta.status = 'APPROVED'
+        elif actiune=='respinge':
+            reteta.status='REJECTED'
+        else:
+            return Response({'detail': 'Actiune necunoscuta!'}, status=400)
+        reteta.save(update_fields=['status'])
+        return Response({'id': reteta.id, 'status': reteta.status})
+
+def moderare_page_view(request):
+    if not request.user.is_authenticated:
+        return redirect('login')
+    if request.user.rol!='admin':
+        return HttpResponseForbidden('Doar administratorii au acces aici!')
+
+    if request.method == 'POST':
+        reteta=get_object_or_404(Recipe, pk=request.POST.get('reteta_id'))
+        actiune=request.POST.get('actiune')
+        if actiune=='aproba':
+            reteta.status = 'APPROVED'
+        elif actiune=='respinge':
+            reteta.status = 'REJECTED'
+        reteta.save(update_fields=['status'])
+        return redirect('moderare')
+
+    retete=Recipe.objects.filter(status='PENDING')
+    return render(request, 'moderare.html', {'retete': retete})
