@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% block title %}{{ reteta.titlu }} - PyCook{% endblock %}
+
+{% block content %}
+<article class="rd">
+
+    <a href="{% url 'home' %}" class="rd-back">← Înapoi la rețete</a>
+
+    {% for mesaj in messages %}
+        <p class="rd-mesaj {{ mesaj.tags }}">{{ mesaj }}</p>
+    {% endfor %}
+
+    {% if reteta.status != 'APPROVED' %}
+        <p class="rd-mesaj warning">
+            Rețeta este <strong>{{ reteta.get_status_display|lower }}</strong>.
+            {% if reteta.status == 'PENDING' %}Va apărea pentru toți utilizatorii după ce o aprobă un administrator.{% endif %}
+        </p>
+    {% endif %}
+
+    <!-- poza mare de sus (sau un fundal cu inițiala, dacă rețeta nu are poză) -->
+    <div class="rd-hero">
+        {% if reteta.imagine %}
+            <img src="{{ reteta.imagine.url }}" alt="{{ reteta.titlu }}">
+        {% else %}
+            <div class="rd-hero-placeholder"><span>{{ reteta.titlu|first|upper }}</span></div>
+        {% endif %}
+    </div>
+
+    <header class="rd-header">
+        <h1>{{ reteta.titlu }}</h1>
+        {% if reteta.descriere %}<p class="rd-descriere">{{ reteta.descriere }}</p>{% endif %}
+
+        <div class="rd-meta">
+            <div><strong>{{ reteta.calorii_totale|floatformat:0 }}</strong><span>kcal</span></div>
+            <div><strong>{{ reteta.timp_preparare_min }}</strong><span>minute</span></div>
+            {% if reteta.portii %}<div><strong>{{ reteta.portii }}</strong><span>{% if reteta.portii == 1 %}porție{% else %}porții{% endif %}</span></div>{% endif %}
+            <div><strong>{{ ingrediente|length }}</strong><span>ingrediente</span></div>
+        </div>
+
+        <p class="rd-autor">
+            {% if reteta.sursa == 'AI' %}Generată cu asistentul AI{% elif reteta.autor %}Adăugată de {{ reteta.autor.username }}{% else %}Rețetă PyCook{% endif %}
+            · {{ reteta.data_crearii|date:"d.m.Y" }}
+        </p>
+    </header>
+
+    <div class="rd-coloane">
+        <section class="rd-card">
+            <h2>Ingrediente</h2>
+
+            {% if din_cautare %}
+                <p class="rd-hint">Am bifat ingredientele pe care le-ai căutat. Mai ai și altele prin casă? Bifează-le și tu.</p>
+            {% endif %}
+
+            <ul class="rd-ingrediente" id="rd-ingrediente">
+                {% for ri in ingrediente %}
+                    <li>
+                        <label>
+                            <input type="checkbox" data-nume="{{ ri.ingredient.nume }}" {% if ri.am %}checked{% endif %}>
+                            <span class="rd-ing-nume">{{ ri.ingredient.nume }}</span>
+                            <span class="rd-ing-grame">{{ ri.cantitate_grame|floatformat:-1 }} g</span>
+                        </label>
+                    </li>
+                {% empty %}
+                    <li class="rd-gol">Nu sunt trecute ingrediente.</li>
+                {% endfor %}
+            </ul>
+
+            <!-- lista de cumparaturi: se actualizeaza singura cand bifezi -->
+            {% if ingrediente %}
+                <div class="rd-rezumat" id="rd-cumparaturi">
+                    <p id="rd-cump-text"></p>
+                    <button type="button" class="rd-magazine" id="rd-magazine" hidden>📍 Arată magazinele din apropiere</button>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="rd-card">
+            <h2>Mod de preparare</h2>
+            <ol class="rd-pasi">
+                {% for pas in pasi %}
+                    <li>{{ pas }}</li>
+                {% empty %}
+                    <li class="rd-gol">Nu sunt trecuți pași de preparare.</li>
+                {% endfor %}
+            </ol>
+        </section>
+    </div>
+
+    <!-- harta Google cu magazinele din apropiere (apare cand apesi butonul 📍) -->
+    <section class="rd-card rd-harta-zona" id="rd-harta-zona" hidden>
+        <h2>Magazine în apropiere</h2>
+        <p class="rd-hint" id="rd-precizie"></p>
+
+        <!-- doua butoane: vezi magazinele din jur SAU unde esti tu (cu pin) -->
+        <div class="rd-harta-butoane" id="rd-harta-butoane" hidden>
+            <button type="button" class="rd-harta-btn activ" data-mod="magazine">🛒 Magazine în jur</button>
+            <button type="button" class="rd-harta-btn" data-mod="eu">📍 Unde sunt eu</button>
+        </div>
+
+        <iframe id="rd-harta" class="rd-harta" loading="lazy" title="Magazine în apropiere"></iframe>
+        <a href="https://www.google.com/maps/search/supermarket/" target="_blank" class="rd-harta-link">Deschide în Google Maps ↗</a>
+    </section>
+</article>
+
+<script>
+    // ===================== LISTA DE CUMPARATURI =====================
+    // de fiecare data cand bifezi / debifezi un ingredient, refacem lista de cumparaturi
+    const casute = document.querySelectorAll('#rd-ingrediente input');
+    const text = document.getElementById('rd-cump-text');
+    const butonHarta = document.getElementById('rd-magazine');
+
+    function actualizeaza() {
+        const toate = Array.from(casute);
+        const am = toate.filter(c => c.checked);
+        const lipsa = toate.filter(c => !c.checked).map(c => c.dataset.nume);
+
+        // ingredientele nebifate se marcheaza cu „lipsește” (doar dupa ce ai bifat macar unul)
+        toate.forEach(c => c.closest('li').classList.toggle('rd-lipsa', am.length > 0 && !c.checked));
+
+        if (am.length === 0) {
+            text.innerHTML = '<strong>Bifează ce ai acasă</strong> și îți arătăm ce mai trebuie să cumperi.';
+            butonHarta.hidden = true;
+        } else if (lipsa.length === 0) {
+            text.innerHTML = '<strong>Ai tot ce îți trebuie!</strong> Poți începe să gătești 🎉';
+            butonHarta.hidden = true;
+        } else {
+            text.innerHTML = '<strong>Ai ' + am.length + ' din ' + toate.length + ' ingrediente.</strong> '
+                           + 'Îți mai trebuie: ' + lipsa.join(', ') + '.';
+            butonHarta.hidden = false;
+        }
+    }
+
+    casute.forEach(c => c.addEventListener('change', actualizeaza));
+    if (text) actualizeaza();
+
+
+    // ===================== HARTA CU MAGAZINE =====================
+    // folosim harta Google pusa direct in pagina (iframe) - fara cheie, fara cod pe server
+    const zonaHarta = document.getElementById('rd-harta-zona');
+    const harta = document.getElementById('rd-harta');
+
+    let locatie = null;   // aici tinem minte unde esti (lat, lon) dupa ce aflam
+
+    // pune in iframe harta Google
+    //  - mod "magazine": centrata pe tine, cu supermarketurile din jur
+    //  - mod "eu": un pin rosu exact pe locatia ta
+    function arataHarta(mod) {
+        if (!locatie) {
+            harta.src = 'https://maps.google.com/maps?q=supermarket&z=14&output=embed';
+            return;
+        }
+        const coord = locatie.lat + ',' + locatie.lon;
+        if (mod === 'eu') {
+            harta.src = 'https://maps.google.com/maps?q=' + coord + '&z=17&output=embed';
+        } else {
+            harta.src = 'https://maps.google.com/maps?q=supermarket&ll=' + coord + '&z=16&output=embed';
+        }
+    }
+
+    // cand apesi pe unul din cele doua butoane de deasupra hartii
+    document.querySelectorAll('.rd-harta-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.rd-harta-btn').forEach(b => b.classList.remove('activ'));
+            btn.classList.add('activ');
+            arataHarta(btn.dataset.mod);
+        });
+    });
+
+    // cand apesi butonul 📍 de sub lista de cumparaturi
+    butonHarta.addEventListener('click', function () {
+        zonaHarta.hidden = false;
+        zonaHarta.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (harta.src) return;   // harta e deja incarcata
+
+        if (!navigator.geolocation) {
+            arataHarta('magazine');
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            function (p) {
+                locatie = { lat: p.coords.latitude, lon: p.coords.longitude };
+                arataHarta('magazine');
+                document.getElementById('rd-harta-butoane').hidden = false;   // butoanele apar doar daca stim locatia
+                // ii spunem omului cat de exacta e locatia (pe laptop poate fi aproximativa)
+                document.getElementById('rd-precizie').textContent =
+                    'Locația ta e estimată cu o precizie de aproximativ ' + Math.round(p.coords.accuracy) + ' m.';
+            },
+            function () {
+                arataHarta('magazine');
+                document.getElementById('rd-precizie').textContent =
+                    'Nu am primit locația ta, așa că harta arată zona aproximativă.';
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+    });
+</script>
+{% endblock %}

@@ -1,3 +1,5 @@
+import re  # NOU: pentru a scoate numerotarea „1.” din pași
+
 from django.conf import settings
 from django.db import models
 
@@ -31,6 +33,8 @@ class Recipe(models.Model):
     pasi_preparare = models.TextField(verbose_name="Pași de preparare")
     timp_preparare_min = models.PositiveIntegerField(default=30, verbose_name="Timp preparare (minute)")
     calorii_totale = models.FloatField(default=0.0, verbose_name="Calorii totale")
+    portii = models.PositiveIntegerField(blank=True, null=True, verbose_name="Porții")  # NOU
+    imagine = models.ImageField(upload_to='retete/', blank=True, null=True, verbose_name="Imagine")  # NOU
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='PENDING', verbose_name="Status")
     sursa = models.CharField(max_length=10, choices=SURSA_CHOICES, default='USER', verbose_name="Sursă")
     autor = models.ForeignKey(
@@ -50,6 +54,16 @@ class Recipe(models.Model):
     def __str__(self):
         return f"{self.titlu} [{self.get_status_display()}]"
 
+    # NOU: împarte textul pașilor într-o listă, pentru pagina rețetei
+    def lista_pasi(self):
+        """Împarte textul pașilor pe rânduri și scoate numerotarea „1.” de la început."""
+        pasi = []
+        for rand in self.pasi_preparare.splitlines():
+            rand = re.sub(r'^\s*\d+[.)]\s*', '', rand).strip()
+            if rand:
+                pasi.append(rand)
+        return pasi
+
 
 class RecipeIngredient(models.Model):
     reteta = models.ForeignKey(Recipe, on_delete=models.CASCADE, related_name='ingrediente_reteta', verbose_name="Rețetă")
@@ -63,6 +77,7 @@ class RecipeIngredient(models.Model):
 
     def __str__(self):
         return f"{self.reteta.titlu} - {self.ingredient.nume} ({self.cantitate_grame}g)"
+
 
 class Favorite(models.Model):
     utilizator = models.ForeignKey(

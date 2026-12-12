@@ -6,19 +6,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SEARCH INGREDIENTS - PyCook</title>
 
-    <link rel="stylesheet" href="{% static 'style.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=4">
     <link rel="icon" href="{% static 'images/pycook.png' %}" type="image/png">
 </head>
 <body>
 
+<!-- meniul de sus: arata altceva in functie de cine e logat -->
 <header class="navbar">
     <div class="logo">PyCook</div>
     <nav>
         <a href="{% url 'home' %}">HOME</a>
         <a href="{% url 'search_ingredients' %}">SEARCH INGREDIENTS</a>
         <a href="{% url 'add_recipe' %}">ADD RECIPE</a>
-        <a href="{% url 'register' %}">REGISTER</a>
-        <a href="{% url 'login' %}" class="btn-login">LOGIN</a>
+
+        {% if user.is_authenticated %}
+            {% if user.rol == 'admin' %}
+                <a href="{% url 'moderare' %}">MODERARE</a>
+            {% endif %}
+            {% if user.is_staff %}
+                <a href="{% url 'admin:index' %}">BAZA DE DATE</a>
+            {% endif %}
+            <span class="nav-user">{{ user.username }}</span>
+            <a href="{% url 'logout_page' %}" class="btn-login">LOGOUT</a>
+        {% else %}
+            <a href="{% url 'register' %}">REGISTER</a>
+            <a href="{% url 'login' %}" class="btn-login">LOGIN</a>
+        {% endif %}
     </nav>
 </header>
 
@@ -39,20 +52,24 @@
                 {% if recipe.lipsa %}<p>Îți lipsește: {{ recipe.lipsa|join:", " }}</p>{% endif %}
             </div>
             {% empty %}
-            <div style="text-align: center; grid-column: 1 / -1;">
-                <p style="color: #666;">Nu am găsit nicio rețetă aprobată cu aceste ingrediente.</p>
-                {% if user.is_authenticated %}
-                <form method="POST" action="{% url 'generate_ai' %}"
-                      onsubmit="const b=this.querySelector('button'); b.disabled=true; b.textContent='Se generează... (poate dura câteva secunde)';">
-                    {% csrf_token %}
-                    <input type="hidden" name="ingredients" value="{{ query }}">
-                    <button class="enter" type="submit" style="width: auto; padding: 0 20px;">Generează o rețetă cu AI</button>
-                </form>
-                {% else %}
-                <p><a href="{% url 'login' %}">Autentifică-te</a> ca să generezi o rețetă nouă cu AI.</p>
-                {% endif %}
-            </div>
+            <p style="text-align: center; color: #666; grid-column: 1 / -1;">Nu am găsit nicio rețetă aprobată cu aceste ingrediente.</p>
             {% endfor %}
+        </div>
+
+        <!-- butonul de AI apare MEREU: si cand am gasit retete, si cand nu -->
+        <div class="ai-box">
+            {% if recipes %}
+                <p><strong>Nu e ce căutai?</strong> Lasă asistentul AI să creeze o rețetă nouă care folosește <em>toate</em> ingredientele tale: {{ query }}.</p>
+            {% else %}
+                <p>Lasă asistentul AI să creeze o rețetă nouă cu ingredientele tale: {{ query }}.</p>
+            {% endif %}
+
+            <form method="POST" action="{% url 'generate_ai' %}"
+                  onsubmit="const b=this.querySelector('button'); b.disabled=true; b.textContent='Se generează... (poate dura câteva secunde)';">
+                {% csrf_token %}
+                <input type="hidden" name="ingredients" value="{{ query }}">
+                <button class="enter ai-btn" type="submit">✨ Generează o rețetă cu AI</button>
+            </form>
         </div>
     </div>
     {% endif %}

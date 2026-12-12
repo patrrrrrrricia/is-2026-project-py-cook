@@ -1,79 +1,124 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="ro">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ADD RECIPE - PyCook</title>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
-    <link rel="icon" href="{% static 'images/pycook.png' %}" type="image/png">
-</head>
-<body>
+{% extends 'base.html' %}
+{% block title %}ADD RECIPE - PyCook{% endblock %}
 
-    <header class="navbar">
-        <div class="logo">PyCook</div>
-        <nav>
-            <a href="{% url 'home' %}">HOME</a>
-            <a href="{% url 'search_ingredients' %}">SEARCH INGREDIENTS</a>
-            <a href="{% url 'add_recipe' %}">ADD RECIPE</a>
-            <a href="{% url 'register' %}">REGISTER</a>
-            <a href="{% url 'login' %}" class="btn-login">LOGIN</a>
-        </nav>
-    </header>
+{% block content %}
+<div class="home-container">
+    <h1 style="color: #3B2F2A; font-size: 2rem; margin-bottom: 10px;">Adaugă o rețetă nouă</h1>
+    <p class="subtitle">Împărtășește preparatul tău preferat cu întreaga echipă.</p>
 
-    <main class="main-content">
-        <div class="home-container">
-            <h1 style="color: #3B2F2A; font-size: 2rem; margin-bottom: 10px;">Adaugă o rețetă nouă</h1>
-                <p class="subtitle">Împărtășește preparatul tău preferat cu întreaga echipă.</p>
+    <form method="POST" enctype="multipart/form-data" class="rf">
+        {% csrf_token %}
 
-            <div class="card" style="margin: 0 auto; width: 100%; max-width: 500px; min-height: auto; padding: 30px; gap: 25px;">
-                <form method="POST" style="width: 100%; display: flex; flex-direction: column; gap: 20px;">
-                    {% csrf_token %}
-
-                    <div class="inputBox" style="width: 100%;">
-                        <input type="text" name="recipe_name" required="required">
-                        <span>Nume rețetă</span>
-                    </div>
-
-                    <div class="inputBox" style="width: 100%;">
-                        <input type="text" name="calories" required="required">
-                        <span>Calorii (kcal)</span>
-                    </div>
-
-                    <div class="inputBox" style="width: 100%;">
-                        <input type="text" name="ingredients" required="required">
-                        <span>Ingrediente necesare</span>
-                    </div>
-
-                    <button class="enter" type="submit" style="width: 100%; margin-top: 20px; margin-bottom: 0;">Salvează rețetă</button>
-                </form>
-            </div>
-        </div>
-    </main>
-
-     <!-- containerul principal pentru efectul artistic de deasupra footer-ului -->
-        <div class="artistic-footer-container">
-            <!-- elementul stang: linie neterminata / stil nonconformist -->
-            <a href="https://github.com/patrrrrrrricia/is-2026-project-py-cook" target="_blank" class="artistic-panel left-panel" style="text-decoration: none;">
-                <span>
-                    <svg viewBox="0 0 24 24" style="width: 14px; height: 14px; vertical-align: middle; margin-right: 6px; fill: currentColor;">
-                        <path d="M12 0.296997C5.37 0.296997 0 5.67 0 12.297C0 17.6 3.438 22.097 8.205 23.682C8.805 23.795 9.025 23.424 9.025 23.105C9.025 22.82 9.015 22.065 9.01 21.065C5.672 21.789 4.968 19.455 4.968 19.455C4.422 18.07 3.633 17.7 3.633 17.7C2.546 16.956 3.717 16.971 3.717 16.971C4.922 17.055 5.555 18.207 5.555 18.207C6.625 20.042 8.364 19.512 9.05 19.205C9.158 18.429 9.467 17.9 9.81 17.6C7.145 17.3 4.344 16.268 4.344 11.67C4.344 10.36 4.809 9.29 5.579 8.45C5.444 8.147 5.039 6.927 5.684 5.274C5.684 5.274 6.689 4.952 8.984 6.504C9.944 6.237 10.964 6.105 11.984 6.099C13.004 6.105 14.024 6.237 14.984 6.504C17.264 4.952 18.269 5.274 18.269 5.274C18.914 6.927 18.509 8.147 18.389 8.45C19.154 9.29 19.619 10.36 19.619 11.67C19.619 16.28 16.814 17.295 14.144 17.59C14.564 17.95 14.954 18.686 14.954 19.81C14.954 21.416 14.939 22.706 14.939 23.096C14.939 23.411 15.149 23.786 15.764 23.666C20.565 22.092 24 17.592 24 12.297C24 5.67 18.627 0.296997 12 0.296997Z"></path>
+        <!-- 1. poza -->
+        <section class="rf-card">
+            <h2><span>1</span> Poza preparatului</h2>
+            <label class="rf-poza" for="imagine">
+                <img id="rf-preview" alt="" hidden>
+                <span class="rf-poza-text" id="rf-poza-text">
+                    <svg class="rf-poza-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>
                     </svg>
-                    GITHUB
+                    <strong>Apasă aici ca să încarci o poză</strong>
+                    <small>JPG sau PNG, cel mult 5 MB · opțional</small>
                 </span>
-            </a>
-
-            <!-- elementul drept: linia neterminata simetrica / stil artistic -->
-            <label for="checkbox" class="artistic-panel right-panel mode-panel" style="cursor: pointer;">
-                <input type="checkbox" id="checkbox" class="dark-mode-toggle" style="display: none;" />
-                <span>THEME</span>
             </label>
-        </div>
+            <input type="file" id="imagine" name="imagine" accept="image/*" hidden>
+            {% if form.imagine.errors %}<p class="rf-eroare">{{ form.imagine.errors|join:" " }}</p>{% endif %}
+        </section>
 
-        <!-- footer-ul principal clasic cu copyright-ul pe mijloc -->
-        <footer>
-            <p style="margin: 0 auto; text-align: center; width: 100%;">&copy; 2026 PyCook - Emilia - Iuliana - Gabriela - Patricia</p>
-        </footer>
+        <!-- 2. detalii -->
+        <section class="rf-card">
+            <h2><span>2</span> Despre rețetă</h2>
 
-</body>
-</html>
+            <div class="inputBox">
+                <input type="text" name="titlu" maxlength="200" required value="{{ form.titlu.value|default:'' }}">
+                <span>Nume rețetă</span>
+            </div>
+            {% if form.titlu.errors %}<p class="rf-eroare">{{ form.titlu.errors|join:" " }}</p>{% endif %}
+
+            <div class="inputBox">
+                <input type="text" name="descriere" maxlength="500" placeholder=" " value="{{ form.descriere.value|default:'' }}">
+                <span>Scurtă descriere (opțional)</span>
+            </div>
+
+            <div class="rf-rand-3">
+                <div class="inputBox">
+                    <input type="number" name="timp_preparare_min" min="1" max="1440" required value="{{ form.timp_preparare_min.value|default:'' }}">
+                    <span>Timp (min)</span>
+                </div>
+                <div class="inputBox">
+                    <input type="number" name="portii" min="1" max="50" placeholder=" " value="{{ form.portii.value|default:'' }}">
+                    <span>Porții</span>
+                </div>
+                <div class="inputBox">
+                    <input type="number" name="calorii" min="0" step="any" placeholder=" " value="{{ form.calorii.value|default:'' }}">
+                    <span>Kcal</span>
+                </div>
+            </div>
+            {% for camp in form %}{% if camp.errors and camp.name != 'titlu' and camp.name != 'imagine' and camp.name != 'pasi_preparare' %}
+                <p class="rf-eroare">{{ camp.label }}: {{ camp.errors|join:" " }}</p>
+            {% endif %}{% endfor %}
+            <p class="rf-hint">Dacă lași caloriile goale, le calculăm automat din ingrediente.</p>
+        </section>
+
+        <!-- 3. ingrediente -->
+        <section class="rf-card">
+            <h2><span>3</span> Ingrediente</h2>
+
+            <div id="rf-ingrediente">
+                {% for r in randuri %}
+                    <div class="rf-ing">
+                        <input type="text" name="ingredient_nume" list="lista-ingrediente" placeholder="ex. Piept de pui" value="{{ r.nume }}">
+                        <input type="number" name="ingredient_grame" min="0" step="any" placeholder="grame" value="{{ r.grame }}">
+                        <button type="button" class="rf-sterge" title="Șterge rândul">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+            <datalist id="lista-ingrediente">
+                {% for nume in ingrediente_existente %}<option value="{{ nume }}">{% endfor %}
+            </datalist>
+
+            {% for e in erori_ingrediente %}<p class="rf-eroare">{{ e }}</p>{% endfor %}
+            <button type="button" class="enter rf-adauga" id="rf-adauga">+ Adaugă ingredient</button>
+        </section>
+
+        <!-- 4. pasi -->
+        <section class="rf-card">
+            <h2><span>4</span> Mod de preparare</h2>
+            <textarea name="pasi_preparare" class="rf-textarea" rows="7" required
+                      placeholder="Scrie fiecare pas pe un rând nou:&#10;Fierbe orezul 12 minute.&#10;Taie pieptul de pui cubulețe...&#10;Amestecă totul și servește cald.">{{ form.pasi_preparare.value|default:'' }}</textarea>
+            {% if form.pasi_preparare.errors %}<p class="rf-eroare">{{ form.pasi_preparare.errors|join:" " }}</p>{% endif %}
+            <p class="rf-hint">Fiecare rând devine un pas numerotat în pagina rețetei.</p>
+        </section>
+
+        <button class="enter rf-salveaza" type="submit">Salvează rețeta</button>
+    </form>
+</div>
+
+<script>
+    // previzualizarea pozei imediat ce o alegi
+    document.getElementById('imagine').addEventListener('change', function () {
+        const fisier = this.files[0];
+        const img = document.getElementById('rf-preview');
+        if (!fisier) return;
+        img.src = URL.createObjectURL(fisier);
+        img.hidden = false;
+        document.getElementById('rf-poza-text').innerHTML = '<strong>Schimbă poza</strong><small>' + fisier.name + '</small>';
+    });
+
+    // rânduri de ingrediente: adaugă / șterge
+    const lista = document.getElementById('rf-ingrediente');
+    document.getElementById('rf-adauga').addEventListener('click', function () {
+        const rand = lista.querySelector('.rf-ing').cloneNode(true);
+        rand.querySelectorAll('input').forEach(i => i.value = '');
+        lista.appendChild(rand);
+        rand.querySelector('input').focus();
+    });
+    lista.addEventListener('click', function (e) {
+        if (!e.target.classList.contains('rf-sterge')) return;
+        const rand = e.target.closest('.rf-ing');
+        if (lista.children.length > 1) rand.remove();
+        else rand.querySelectorAll('input').forEach(i => i.value = '');
+    });
+</script>
+{% endblock %}

@@ -498,3 +498,952 @@ body:has(.dark-mode-toggle:checked) .home-container .subtitle {
 .artistic-panel svg {
     fill: #3B2F2A !important;
 }
+
+/* =========================================================
+   carduri de reteta pe care se poate da click (home)
+   ========================================================= */
+a.recipe-card-link {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    overflow: hidden;
+    padding-top: 0;
+    cursor: pointer;
+}
+
+a.recipe-card-link:hover {
+    box-shadow: 14px 14px 30px var(--shadow-dark), -10px -10px 25px var(--shadow-light) !important;
+}
+
+.recipe-card-img {
+    display: block;
+    width: calc(100% + 60px);
+    height: 190px;
+    margin: 0 -30px 22px -30px;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+a.recipe-card-link:hover img.recipe-card-img {
+    transform: scale(1.04);
+}
+
+/* fundal cu initiala, pentru retetele fara poza */
+.recipe-card-img-gol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #E8D8CE 0%, #d9c1b5 100%);
+}
+
+.recipe-card-img-gol span {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 4rem;
+    color: #62222f;
+    opacity: 0.55;
+}
+
+.recipe-card-more {
+    margin-top: auto;
+    padding-top: 6px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #62222f;
+}
+
+
+/* =========================================================
+   pagina unei retete (recipe_detail.html)
+   ========================================================= */
+.rd {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 10px 10px 30px;
+}
+
+.rd-back {
+    display: inline-block;
+    margin-bottom: 18px;
+    color: #62222f;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.rd-back:hover {
+    color: #3B2F2A;
+}
+
+.rd-mesaj {
+    padding: 14px 18px;
+    border-radius: 12px;
+    border-left: 4px solid #62222f;
+    background: rgba(98, 34, 47, 0.07);
+    color: #3B2F2A;
+}
+
+.rd-hero {
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 14px 14px 30px var(--shadow-dark), -10px -10px 25px var(--shadow-light);
+}
+
+.rd-hero img,
+.rd-hero-placeholder {
+    display: block;
+    width: 100%;
+    height: 420px;
+    object-fit: cover;
+}
+
+.rd-hero-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #E8D8CE 0%, #cfae9f 100%);
+}
+
+.rd-hero-placeholder span {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 9rem;
+    color: #62222f;
+    opacity: 0.45;
+}
+
+/* cardul cu titlul urca peste poza */
+.rd-header {
+    position: relative;
+    margin: -70px 40px 0;
+    padding: 34px 40px 26px;
+    background: var(--card-bg);
+    border-radius: 20px;
+    box-shadow: 10px 10px 25px var(--shadow-dark), -10px -10px 25px var(--shadow-light);
+    text-align: center;
+}
+
+.rd-header h1 {
+    margin: 0 0 10px;
+    font-size: 2.1rem;
+    color: #3B2F2A;
+}
+
+.rd-descriere {
+    margin: 0 auto 22px;
+    max-width: 640px;
+    color: #7A6258;
+    font-style: italic;
+    font-size: 1.05rem;
+}
+
+.rd-meta {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 0 auto 16px;
+}
+
+.rd-meta div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 26px;
+    border-left: 1px solid #e2d0c7;
+}
+
+.rd-meta div:first-child {
+    border-left: none;
+}
+
+.rd-meta strong {
+    font-size: 1.5rem;
+    color: #62222f;
+}
+
+.rd-meta span {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #7A6258;
+}
+
+.rd-autor {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #9a847a;
+}
+
+.rd-coloane {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 30px;
+    margin-top: 36px;
+    align-items: start;
+}
+
+.rd-card {
+    background: var(--card-bg);
+    padding: 30px;
+    border-radius: 20px;
+    border-left: 6px solid #62222f;
+    box-shadow: 10px 10px 25px var(--shadow-dark), -10px -10px 25px var(--shadow-light);
+}
+
+.rd-card h2 {
+    margin: 0 0 18px;
+    font-size: 1.15rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #3B2F2A;
+}
+
+.rd-ingrediente {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.rd-ingrediente li {
+    border-bottom: 1px dashed #e2d0c7;
+}
+
+.rd-ingrediente li:last-child {
+    border-bottom: none;
+}
+
+.rd-ingrediente label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 0;
+    cursor: pointer;
+}
+
+.rd-ingrediente input {
+    width: 18px;
+    height: 18px;
+    accent-color: #62222f;
+    cursor: pointer;
+}
+
+.rd-ing-nume {
+    flex: 1;
+}
+
+.rd-ing-grame {
+    color: #7A6258;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+/* ingredientul bifat se taie, ca pe o lista de cumparaturi */
+.rd-ingrediente input:checked ~ span {
+    text-decoration: line-through;
+    opacity: 0.45;
+}
+
+.rd-pasi {
+    list-style: none;
+    counter-reset: pas;
+    margin: 0;
+    padding: 0;
+}
+
+.rd-pasi li {
+    position: relative;
+    counter-increment: pas;
+    padding: 4px 0 22px 56px;
+    line-height: 1.65;
+}
+
+.rd-pasi li:not(.rd-gol)::before {
+    content: counter(pas);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #62222f;
+    color: #FBF7F4;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* linia subtire care leaga pasii intre ei */
+.rd-pasi li:not(:last-child):not(.rd-gol)::after {
+    content: '';
+    position: absolute;
+    left: 17px;
+    top: 40px;
+    bottom: 4px;
+    width: 2px;
+    background: #e2d0c7;
+}
+
+.rd-gol {
+    color: #9a847a;
+    padding-left: 0 !important;
+}
+
+@media (max-width: 760px) {
+    .rd-coloane { grid-template-columns: 1fr; }
+    .rd-header { margin: -50px 12px 0; padding: 26px 20px 20px; }
+    .rd-hero img, .rd-hero-placeholder { height: 260px; }
+    .rd-meta div { padding: 4px 14px; }
+}
+
+
+/* =========================================================
+   formularul "Add recipe"
+   ========================================================= */
+.rf {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    text-align: left;
+}
+
+.rf-card {
+    background: var(--card-bg);
+    padding: 28px 30px 30px;
+    border-radius: 20px;
+    box-shadow: 10px 10px 25px var(--shadow-dark), -10px -10px 25px var(--shadow-light);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.rf-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font-size: 0.95rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #3B2F2A;
+}
+
+.rf-card h2 span {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #62222f;
+    color: #FBF7F4;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.rf .inputBox {
+    margin-bottom: 0;
+}
+
+/* zona de incarcat poza */
+.rf-poza {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 220px;
+    border: 2px dashed #c9a99c;
+    border-radius: 16px;
+    background: rgba(232, 216, 206, 0.35);
+    cursor: pointer;
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+.rf-poza:hover {
+    border-color: #62222f;
+    background: rgba(98, 34, 47, 0.05);
+}
+
+.rf-poza img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.rf-poza-text {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    color: #62222f;
+}
+
+.rf-poza img:not([hidden]) + .rf-poza-text {
+    background: rgba(251, 247, 244, 0.9);
+}
+
+.rf-poza-text strong {
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 0.85rem;
+}
+
+.rf-poza-text small {
+    color: #7A6258;
+}
+
+.rf-rand-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+/* randurile de ingrediente */
+#rf-ingrediente {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.rf-ing {
+    display: grid;
+    grid-template-columns: 1fr 120px 40px;
+    gap: 12px;
+    align-items: center;
+}
+
+.rf-ing input,
+.rf-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: none;
+    border-left: 2px solid #62222f;
+    border-bottom: 2px solid #62222f;
+    border-bottom-left-radius: 10px;
+    background: transparent;
+    color: #3B2F2A;
+    font-size: 1em;
+    font-family: inherit;
+    outline: none;
+    transition: 0.3s;
+}
+
+.rf-ing input:focus,
+.rf-textarea:focus {
+    border: 2px solid #62222f;
+    border-radius: 10px;
+}
+
+.rf-textarea {
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.rf-sterge {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid #e2d0c7;
+    background: transparent;
+    color: #7A6258;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.rf-sterge:hover {
+    border-color: #62222f;
+    background: #62222f;
+    color: #FBF7F4;
+}
+
+.rf-adauga {
+    width: auto;
+    padding: 0 20px;
+    align-self: flex-start;
+    margin-bottom: 0;
+}
+
+.rf-salveaza {
+    width: 100%;
+    height: 52px;
+    margin: 0;
+    background: #62222f;
+    color: #FBF7F4;
+    font-size: 11px;
+}
+
+.rf-salveaza:hover {
+    background: #3B2F2A;
+    border-color: #3B2F2A;
+}
+
+.rf-hint {
+    margin: -8px 0 0;
+    font-size: 0.8rem;
+    color: #9a847a;
+}
+
+.rf-eroare {
+    margin: -6px 0 0;
+    color: #a3263a;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+/* campurile optionale goale arata la fel ca cele obligatorii goale (eticheta jos, linie neterminata) */
+.rf .inputBox input:not(:required):placeholder-shown:not(:focus) {
+    border: none;
+    border-left: 2px solid #62222f;
+    border-bottom: 2px solid #62222f;
+    border-radius: 0 0 0 10px;
+}
+
+.rf .inputBox input:not(:required):placeholder-shown:not(:focus) ~ span {
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    font-size: 12px;
+    padding: 0 6px;
+    background: transparent;
+    color: #7A6258;
+    letter-spacing: 3px;
+}
+
+@media (max-width: 600px) {
+    .rf-rand-3 { grid-template-columns: 1fr; }
+    .rf-ing { grid-template-columns: 1fr 90px 36px; }
+}
+
+
+/* iconita de camera din caseta pentru poza */
+.rf-poza-icon {
+    width: 46px;
+    height: 46px;
+    fill: #62222f;
+    opacity: 0.8;
+    margin-bottom: 4px;
+    transition: transform 0.3s ease;
+}
+
+.rf-poza:hover .rf-poza-icon {
+    transform: scale(1.12);
+}
+
+/* dupa ce alegi poza, iconita dispare si ramane doar textul peste poza */
+.rf-poza img:not([hidden]) + .rf-poza-text .rf-poza-icon {
+    display: none;
+}
+/* numele utilizatorului logat din meniu */
+.nav-user {
+    font-size: 0.8rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #7A6258;
+    padding-left: 18px;
+    border-left: 1px solid #e2d0c7;
+}
+
+/* =========================================================
+   pagina de moderare (moderare.html)
+   ========================================================= */
+.md {
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.md-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.md-header h1 {
+    margin-bottom: 10px;
+    font-size: 2.1rem;
+    color: #3B2F2A;
+}
+
+.md-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* un card = poza | informatii | butoane */
+.md-card {
+    display: grid;
+    grid-template-columns: 150px 1fr 170px;
+    gap: 26px;
+    align-items: center;
+    padding: 20px;
+    background: var(--card-bg);
+    border-radius: 20px;
+    border-left: 6px solid #62222f;
+    box-shadow: 10px 10px 25px var(--shadow-dark), -10px -10px 25px var(--shadow-light);
+    transition: transform 0.3s ease;
+}
+
+.md-card:hover {
+    transform: translateY(-3px);
+}
+
+.md-poza {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 150px;
+    height: 150px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #E8D8CE 0%, #d9c1b5 100%);
+    text-decoration: none;
+}
+
+.md-poza img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.md-poza span {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 3.5rem;
+    color: #62222f;
+    opacity: 0.55;
+}
+
+.md-info {
+    min-width: 0;
+}
+
+.md-etichete {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.md-eticheta {
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: #E8D8CE;
+    color: #62222f;
+    font-size: 0.7rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.md-eticheta.md-ai {
+    background: #62222f;
+    color: #FBF7F4;
+}
+
+.md-data {
+    font-size: 0.8rem;
+    color: #9a847a;
+}
+
+.md-info h2 {
+    margin: 0 0 6px;
+    font-size: 1.25rem;
+}
+
+.md-info h2 a {
+    color: #3B2F2A;
+    text-decoration: none;
+}
+
+.md-info h2 a:hover {
+    color: #62222f;
+}
+
+.md-meta {
+    margin: 0 0 8px;
+    font-size: 0.9rem;
+    color: #7A6258;
+}
+
+.md-ingrediente {
+    margin: 0 0 10px;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: #9a847a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.md-vezi {
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #62222f;
+    text-decoration: none;
+}
+
+.md-vezi:hover {
+    color: #3B2F2A;
+}
+
+.md-actiuni {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.md-btn {
+    height: 44px;
+    border-radius: 12px;
+    border: 2px solid #62222f;
+    font-family: Arial, sans-serif;
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.md-aproba {
+    background: #62222f;
+    color: #FBF7F4;
+}
+
+.md-aproba:hover {
+    background: #3B2F2A;
+    border-color: #3B2F2A;
+}
+
+.md-respinge {
+    background: transparent;
+    color: #62222f;
+}
+
+.md-respinge:hover {
+    background: rgba(98, 34, 47, 0.08);
+}
+
+/* cand nu mai e nimic de aprobat */
+.md-gol {
+    text-align: center;
+    padding: 50px 20px;
+    background: var(--card-bg);
+    border-radius: 20px;
+    box-shadow: 10px 10px 25px var(--shadow-dark), -10px -10px 25px var(--shadow-light);
+}
+
+.md-gol span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #62222f;
+    color: #FBF7F4;
+    font-size: 2rem;
+}
+
+.md-gol p {
+    color: #7A6258;
+    font-size: 1.05rem;
+}
+
+.md-gol-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    padding: 0 22px;
+    text-decoration: none;
+}
+
+@media (max-width: 760px) {
+    .md-card { grid-template-columns: 1fr; }
+    .md-poza { width: 100%; height: 180px; }
+    .md-actiuni { flex-direction: row; }
+    .md-actiuni .md-btn { flex: 1; }
+}
+
+/* caseta cu butonul de AI din pagina de cautare */
+.ai-box {
+    max-width: 620px;
+    margin: 34px auto 0;
+    padding: 24px 28px;
+    border-radius: 20px;
+    border: 2px dashed #c9a99c;
+    background: rgba(232, 216, 206, 0.35);
+    text-align: center;
+    color: #3B2F2A;
+}
+
+.ai-box p {
+    margin: 0 0 16px;
+    line-height: 1.6;
+}
+
+.ai-btn {
+    width: auto;
+    padding: 0 24px;
+    margin-bottom: 0;
+    background: #62222f;
+    color: #FBF7F4;
+}
+
+.ai-btn:hover {
+    background: #3B2F2A;
+    border-color: #3B2F2A;
+}
+/* lista de cumparaturi (daca nu le ai deja din mesajele anterioare) */
+.rd-rezumat {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(98, 34, 47, 0.07);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #3B2F2A;
+}
+
+.rd-rezumat p {
+    margin: 0;
+}
+
+.rd-ingrediente li.rd-lipsa .rd-ing-nume {
+    color: #62222f;
+    font-weight: bold;
+}
+
+.rd-ingrediente li.rd-lipsa .rd-ing-nume::after {
+    content: '  · lipsește';
+    font-size: 0.75rem;
+    font-weight: normal;
+    font-style: italic;
+    color: #a3263a;
+}
+
+.rd-magazine {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #62222f;
+    color: #FBF7F4;
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.rd-magazine:hover {
+    background: #3B2F2A;
+}
+
+.rd-magazine[hidden] {
+    display: none;
+}
+
+/* =========================================================
+   harta cu magazine din apropiere (recipe_detail.html)
+   ========================================================= */
+.rd-hint {
+    margin: -6px 0 10px;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: #9a847a;
+}
+
+button.rd-magazine {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.rd-harta-zona {
+    margin-top: 30px;
+    animation: rd-apare 0.4s ease;
+}
+
+.rd-harta-zona[hidden] {
+    display: none;
+}
+
+@keyframes rd-apare {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.rd-harta-link {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #62222f;
+    text-decoration: none;
+}
+
+.rd-harta-link:hover {
+    color: #3B2F2A;
+}
+
+
+/* harta Google din pagina retetei */
+.rd-harta {
+    display: block;
+    width: 100%;
+    height: 400px;
+    border: 0;
+    border-radius: 16px;
+}
+/* cele doua butoane de deasupra hartii (Magazine / Unde sunt eu) */
+.rd-harta-butoane {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.rd-harta-butoane[hidden] {
+    display: none;
+}
+
+.rd-harta-btn {
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: 2px solid #62222f;
+    background: transparent;
+    color: #62222f;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.rd-harta-btn:hover {
+    background: rgba(98, 34, 47, 0.08);
+}
+
+.rd-harta-btn.activ {
+    background: #62222f;
+    color: #FBF7F4;
+}

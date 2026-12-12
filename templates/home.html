@@ -5,19 +5,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HOME - PyCook</title>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=4">
     <link rel="icon" href="{% static 'images/pycook.png' %}" type="image/png">
 </head>
 <body>
 
+    <!-- meniul de sus: arata altceva in functie de cine e logat -->
     <header class="navbar">
         <div class="logo">PyCook</div>
         <nav>
             <a href="{% url 'home' %}">HOME</a>
             <a href="{% url 'search_ingredients' %}">SEARCH INGREDIENTS</a>
             <a href="{% url 'add_recipe' %}">ADD RECIPE</a>
-            <a href="{% url 'register' %}">REGISTER</a>
-            <a href="{% url 'login' %}" class="btn-login">LOGIN</a>
+
+            {% if user.is_authenticated %}
+                {% if user.rol == 'admin' %}
+                    <a href="{% url 'moderare' %}">MODERARE</a>
+                {% endif %}
+                {% if user.is_staff %}
+                    <a href="{% url 'admin:index' %}">BAZA DE DATE</a>
+                {% endif %}
+                <span class="nav-user">{{ user.username }}</span>
+                <a href="{% url 'logout_page' %}" class="btn-login">LOGOUT</a>
+            {% else %}
+                <a href="{% url 'register' %}">REGISTER</a>
+                <a href="{% url 'login' %}" class="btn-login">LOGIN</a>
+            {% endif %}
         </nav>
     </header>
 
@@ -43,11 +56,16 @@
 
             <div class="recipes-grid">
                 {% for recipe in recipes %}
-                    <div class="recipe-card">
+                    <a href="{% url 'recipe_detail' recipe.pk %}" class="recipe-card recipe-card-link">
+                        {% if recipe.imagine %}
+                            <img src="{{ recipe.imagine.url }}" alt="{{ recipe.titlu }}" class="recipe-card-img">
+                        {% else %}
+                            <div class="recipe-card-img recipe-card-img-gol"><span>{{ recipe.titlu|first|upper }}</span></div>
+                        {% endif %}
                         <h3>{{ recipe.titlu }}</h3>
-                        <p class="calories">calorii: {{ recipe.calorii_totale|floatformat:0 }} kcal</p>
-                        <span class="badge {{ recipe.status|lower }}">{{ recipe.get_status_display }}</span>
-                    </div>
+                        <p class="calories">{{ recipe.calorii_totale|floatformat:0 }} kcal · {{ recipe.timp_preparare_min }} min</p>
+                        <span class="recipe-card-more">Vezi rețeta →</span>
+                    </a>
                 {% empty %}
                     <p style="text-align: center; color: #666; grid-column: 1 / -1;">
                         {% if max_kcal %}Nu există rețete aprobate cu cel mult {{ max_kcal|floatformat:-1 }} kcal.

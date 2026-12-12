@@ -2,20 +2,69 @@
 {% block title %}Moderare - PyCook{% endblock %}
 
 {% block content %}
-<h2>Rețete în așteptare</h2>
+<div class="md">
 
-{% for r in retete %}
-  <div class="card">
-    <h3>{{ r.titlu }}</h3>
-    <p>{{ r.calorii_totale }} kcal · sursa: {{ r.get_sursa_display }}</p>
-    <form method="POST">
-      {% csrf_token %}
-      <input type="hidden" name="reteta_id" value="{{ r.id }}">
-      <button type="submit" name="actiune" value="aproba">Aprobă</button>
-      <button type="submit" name="actiune" value="respinge">Respinge</button>
-    </form>
-  </div>
-{% empty %}
-  <p>Nicio rețetă în așteptare.</p>
-{% endfor %}
+    <header class="md-header">
+        <h1>Moderare rețete</h1>
+        <p class="subtitle">
+            {% if retete %}
+                {{ retete|length }} {% if retete|length == 1 %}rețetă așteaptă{% else %}rețete așteaptă{% endif %} aprobarea ta.
+            {% else %}
+                Totul e la zi. Nu există rețete în așteptare.
+            {% endif %}
+        </p>
+    </header>
+
+    <div class="md-lista">
+        {% for r in retete %}
+            <article class="md-card">
+
+                <!-- poza (sau initiala) -->
+                <a href="{% url 'recipe_detail' r.pk %}" class="md-poza">
+                    {% if r.imagine %}
+                        <img src="{{ r.imagine.url }}" alt="{{ r.titlu }}">
+                    {% else %}
+                        <span>{{ r.titlu|first|upper }}</span>
+                    {% endif %}
+                </a>
+
+                <!-- informatii despre reteta -->
+                <div class="md-info">
+                    <div class="md-etichete">
+                        <span class="md-eticheta {% if r.sursa == 'AI' %}md-ai{% endif %}">{{ r.get_sursa_display }}</span>
+                        <span class="md-data">{{ r.data_crearii|date:"d.m.Y, H:i" }}</span>
+                    </div>
+
+                    <h2><a href="{% url 'recipe_detail' r.pk %}">{{ r.titlu }}</a></h2>
+
+                    <p class="md-meta">
+                        {{ r.calorii_totale|floatformat:0 }} kcal · {{ r.timp_preparare_min }} min
+                        {% if r.autor %} · de <strong>{{ r.autor.username }}</strong>{% endif %}
+                    </p>
+
+                    <p class="md-ingrediente">
+                        {% for ri in r.ingrediente_reteta.all|slice:":5" %}{{ ri.ingredient.nume }}{% if not forloop.last %}, {% endif %}{% empty %}Fără ingrediente trecute{% endfor %}{% if r.ingrediente_reteta.count > 5 %} …{% endif %}
+                    </p>
+
+                    <a href="{% url 'recipe_detail' r.pk %}" class="md-vezi">Vezi rețeta completă →</a>
+                </div>
+
+                <!-- butoanele de aprobare / respingere -->
+                <form method="POST" class="md-actiuni">
+                    {% csrf_token %}
+                    <input type="hidden" name="reteta_id" value="{{ r.id }}">
+                    <button type="submit" name="actiune" value="aproba" class="md-btn md-aproba">✓ Aprobă</button>
+                    <button type="submit" name="actiune" value="respinge" class="md-btn md-respinge">✕ Respinge</button>
+                </form>
+
+            </article>
+        {% empty %}
+            <div class="md-gol">
+                <span>✓</span>
+                <p>Nicio rețetă în așteptare.</p>
+                <a href="{% url 'home' %}" class="enter md-gol-btn">Înapoi la rețete</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
 {% endblock %}

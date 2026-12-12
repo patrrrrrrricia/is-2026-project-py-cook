@@ -5,19 +5,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ reteta.titlu }} - PyCook</title>
-    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="{% static 'style.css' %}?v=4">
     <link rel="icon" href="{% static 'images/pycook.png' %}" type="image/png">
 </head>
 <body>
 
+    <!-- meniul de sus: arata altceva in functie de cine e logat -->
     <header class="navbar">
         <div class="logo">PyCook</div>
         <nav>
             <a href="{% url 'home' %}">HOME</a>
             <a href="{% url 'search_ingredients' %}">SEARCH INGREDIENTS</a>
             <a href="{% url 'add_recipe' %}">ADD RECIPE</a>
-            <a href="{% url 'register' %}">REGISTER</a>
-            <a href="{% url 'login' %}" class="btn-login">LOGIN</a>
+
+            {% if user.is_authenticated %}
+                {% if user.rol == 'admin' %}
+                    <a href="{% url 'moderare' %}">MODERARE</a>
+                {% endif %}
+                {% if user.is_staff %}
+                    <a href="{% url 'admin:index' %}">BAZA DE DATE</a>
+                {% endif %}
+                <span class="nav-user">{{ user.username }}</span>
+                <a href="{% url 'logout_page' %}" class="btn-login">LOGOUT</a>
+            {% else %}
+                <a href="{% url 'register' %}">REGISTER</a>
+                <a href="{% url 'login' %}" class="btn-login">LOGIN</a>
+            {% endif %}
         </nav>
     </header>
 
