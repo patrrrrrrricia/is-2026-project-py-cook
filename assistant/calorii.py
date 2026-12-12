@@ -36,19 +36,3 @@ def calculeaza_calorii(ingrediente):
         else:
             necunoscute.append(ing["nume"])
     return round(total), necunoscute
-
-
-# Test: python assistant/calorii.py
-if __name__ == "__main__":
-    reteta = [
-        {"nume": "ou", "grame": 120},
-        {"nume": "brânză telemea", "grame": 50},
-        {"nume": "roșie", "grame": 100},
-        {"nume": "ulei", "grame": 10},
-        {"nume": "sare", "grame": 2},
-        {"nume": "piper", "grame": 1},
-    ]
-    total, necunoscute = calculeaza_calorii(reteta)
-    print(f"Total: {total} kcal")
-    if necunoscute:
-        print("Ingrediente fără calorii în tabel:", necunoscute)
