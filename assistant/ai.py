@@ -33,7 +33,7 @@ class EroareAI(Exception):
 
 def genereaza_reteta(ingrediente):
     """Primește o listă de ingrediente și întoarce o rețetă (dicționar) inventată de AI."""
-    cheie = os.getenv("GEMINI_API_KEY")
+    cheie = (os.getenv("GEMINI_API_KEY") or "").strip().strip('"').strip("'")
     if not cheie:
         raise EroareAI("Lipsește GEMINI_API_KEY din fișierul .env")
 
@@ -55,6 +55,9 @@ def genereaza_reteta(ingrediente):
         except json.JSONDecodeError:
             raise EroareAI("AI-ul nu a răspuns cu JSON valid")
         except Exception as e:
+            mesaj = str(e)
+            if "API_KEY_INVALID" in mesaj or "API key not valid" in mesaj:
+                raise EroareAI("Cheia GEMINI_API_KEY nu este validă. Verifică fișierul .env.")
             ultima_eroare = e  # model ocupat sau indisponibil: încercăm următorul
     else:
         raise EroareAI(f"Niciun model AI nu a răspuns: {ultima_eroare}")

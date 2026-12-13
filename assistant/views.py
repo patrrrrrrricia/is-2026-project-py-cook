@@ -36,7 +36,8 @@ def genereaza_reteta_ai_view(request):
     try:
         reteta = genereaza_reteta(ingrediente)
         obiect, necunoscute = salveaza_reteta_ai(reteta, autor=request.user)
-    except EroareAI:
+    except EroareAI as exc:
+        print("EroareAI:", repr(exc))
         messages.error(request, "Asistentul AI e ocupat momentan. Încearcă din nou în câteva secunde.")
         return redirect(inapoi)
 
