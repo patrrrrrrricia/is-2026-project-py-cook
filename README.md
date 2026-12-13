@@ -39,10 +39,10 @@ Proiectul respectă o arhitectură modulară specifică aplicațiilor Django:
 | Home | Recipe Detail | Search Ingredients |
 | :---: | :---: | :---: |
 | <img width="250" src="media/docs/home.png"> | <img width="250" src="media/docs/recipe_first.png"> | <img width="250" src="media/docs/search.png"> |
-| **Search AI** | **Add Recipe** | **Moderare** |
-| <img width="250" src="media/docs/search_ai.png"> | <img width="250" src="media/docs/add_recipe.png"> | <img width="250" src="media/docs/moderare.png"> |
-| **Login** | **Register** | |
-| <img width="250" src="media/docs/login.png"> | <img width="250" src="media/docs/register.png"> | |
+| **Search AI** | **AI Recipe** | **Add Recipe** |
+| <img width="250" src="media/docs/ai_search.png"> | <img width="250" src="media/docs/ai_reteta.png"> | <img width="250" src="media/docs/add_recipe.png"> |
+| **Moderare** | **Login** | **Register** |
+| <img width="250" src="media/docs/moderare.png"> | <img width="250" src="media/docs/login.png"> | <img width="250" src="media/docs/register.png"> |
 
 ---
 
