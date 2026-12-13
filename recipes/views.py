@@ -1,15 +1,16 @@
-from django.contrib import messages                                   # NOU
-from django.http import Http404                                       # NOU
-from django.shortcuts import get_object_or_404, redirect, render      # NOU: get_object_or_404
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
-from .forms import RetetaForm, citeste_ingrediente                    # NOU
-from .models import Ingredient, Recipe                                # NOU: Ingredient
-from .service import salveaza_reteta as creeaza_reteta                # NOU
+from .forms import RetetaForm, citeste_ingrediente
+from .models import Favorite, Ingredient, Recipe
+from .service import salveaza_reteta as creeaza_reteta
 from assistant.calorii import normalizeaza
 from assistant.filtre import citeste_max_kcal, filtreaza_dupa_calorii
 
 
-# NOU: funcția rescrisă
 def salveaza_reteta(request):
     """Pagina „Add recipe”: titlu, poză, timp, ingrediente cu grame și pașii de preparare."""
     ingrediente_existente = Ingredient.objects.order_by('nume').values_list('nume', flat=True)
@@ -78,9 +79,8 @@ def salveaza_reteta(request):
     })
 
 
-# NOU: pagina unei rețete
 def recipe_detail_view(request, pk):
-    """Pagina unei rețete: poză, ingrediente cu grame și pașii de preparare."""
+    """Pagina unei rețete: poză, ingrediente cu grame, pașii de preparare și butonul de favorite."""
     reteta = get_object_or_404(Recipe, pk=pk)
 
     # rețetele neaprobate le vede doar autorul lor sau un admin
@@ -89,15 +89,24 @@ def recipe_detail_view(request, pk):
     if reteta.status != 'APPROVED' and not (este_admin or este_autor):
         raise Http404
 
-    ingrediente = reteta.ingrediente_reteta.select_related('ingredient').order_by('-cantitate_grame')
+    ingrediente = list(reteta.ingrediente_reteta.select_related('ingredient').order_by('-cantitate_grame'))
+
+    # dacă venim din căutare (?am=oua,spanac), bifăm din start ce ai deja
+    ce_am = [normalizeaza(x) for x in request.GET.get('am', '').split(',') if x.strip()]
+    for ri in ingrediente:
+        nume = normalizeaza(ri.ingredient.nume)
+        ri.am = bool(ce_am) and any(x in nume or nume in x for x in ce_am)
+
     return render(request, 'recipe_detail.html', {
         'reteta': reteta,
         'ingrediente': ingrediente,
         'pasi': reteta.lista_pasi(),
+        'din_cautare': bool(ce_am),
+        # e deja la favorite? (ca butonul să arate ❤️ sau 🤍)
+        'e_favorit': request.user.is_authenticated and reteta.aprecieri.filter(utilizator=request.user).exists(),
     })
 
 
-# neschimbată
 def search_ingredients_view(request):
     query = request.GET.get('ingredients', '')
     max_kcal = citeste_max_kcal(request)
@@ -127,5 +136,27 @@ def search_ingredients_view(request):
 
 def home_view(request):
     max_kcal = citeste_max_kcal(request)
-    recipes = filtreaza_dupa_calorii(Recipe.objects.filter(status='APPROVED'), max_kcal).order_by('-data_crearii')  # NOU: order_by
+    recipes = filtreaza_dupa_calorii(Recipe.objects.filter(status='APPROVED'), max_kcal).order_by('-data_crearii')
     return render(request, 'home.html', {'recipes': recipes, 'max_kcal': max_kcal})
+
+
+# ===================== FAVORITE =====================
+@login_required
+@require_POST
+def favorit_view(request, pk):
+    """Apeși ❤️ pe o rețetă: dacă nu era la favorite o adaugă, dacă era o scoate."""
+    reteta = get_object_or_404(Recipe, pk=pk, status='APPROVED')
+    favorit, nou = Favorite.objects.get_or_create(utilizator=request.user, reteta=reteta)
+    if nou:
+        messages.success(request, 'Rețeta a fost adăugată la favorite ❤️')
+    else:
+        favorit.delete()
+        messages.info(request, 'Rețeta a fost scoasă de la favorite.')
+    return redirect('recipe_detail', pk=pk)
+
+
+@login_required
+def favorite_view(request):
+    """Pagina „Favoritele mele”: rețetele la care utilizatorul a apăsat ❤️."""
+    recipes = Recipe.objects.filter(aprecieri__utilizator=request.user, status='APPROVED').order_by('-aprecieri__data_adaugarii')
+    return render(request, 'favorite.html', {'recipes': recipes})

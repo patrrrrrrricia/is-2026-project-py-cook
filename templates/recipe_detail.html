@@ -37,6 +37,16 @@
             <div><strong>{{ ingrediente|length }}</strong><span>ingrediente</span></div>
         </div>
 
+        <!-- NOU: butonul de favorite (doar pentru retetele aprobate) -->
+        {% if reteta.status == 'APPROVED' %}
+            <form method="POST" action="{% url 'favorit' reteta.pk %}" class="rd-fav-form">
+                {% csrf_token %}
+                <button type="submit" class="rd-fav {% if e_favorit %}activ{% endif %}">
+                    {% if e_favorit %}❤️ În favorite{% else %}🤍 Adaugă la favorite{% endif %}
+                </button>
+            </form>
+        {% endif %}
+
         <p class="rd-autor">
             {% if reteta.sursa == 'AI' %}Generată cu asistentul AI{% elif reteta.autor %}Adăugată de {{ reteta.autor.username }}{% else %}Rețetă PyCook{% endif %}
             · {{ reteta.data_crearii|date:"d.m.Y" }}
@@ -69,7 +79,7 @@
             {% if ingrediente %}
                 <div class="rd-rezumat" id="rd-cumparaturi">
                     <p id="rd-cump-text"></p>
-                    <button type="button" class="rd-magazine" id="rd-magazine" hidden> Arată magazinele din apropiere</button>
+                    <button type="button" class="rd-magazine" id="rd-magazine" hidden>📍 Arată magazinele din apropiere</button>
                 </div>
             {% endif %}
         </section>
@@ -86,15 +96,15 @@
         </section>
     </div>
 
-    <!-- harta Google cu magazinele din apropiere (apare cand apesi butonul ) -->
+    <!-- harta Google cu magazinele din apropiere (apare cand apesi butonul 📍) -->
     <section class="rd-card rd-harta-zona" id="rd-harta-zona" hidden>
         <h2>Magazine în apropiere</h2>
         <p class="rd-hint" id="rd-precizie"></p>
 
         <!-- doua butoane: vezi magazinele din jur SAU unde esti tu (cu pin) -->
         <div class="rd-harta-butoane" id="rd-harta-butoane" hidden>
-            <button type="button" class="rd-harta-btn activ" data-mod="magazine"> Magazine în jur</button>
-            <button type="button" class="rd-harta-btn" data-mod="eu"> Unde sunt eu</button>
+            <button type="button" class="rd-harta-btn activ" data-mod="magazine">🛒 Magazine în jur</button>
+            <button type="button" class="rd-harta-btn" data-mod="eu">📍 Unde sunt eu</button>
         </div>
 
         <iframe id="rd-harta" class="rd-harta" loading="lazy" title="Magazine în apropiere"></iframe>
@@ -103,7 +113,7 @@
 </article>
 
 <script>
-    //---------------------------LISTA DE CUMPARATURI---------------------------
+    // ===================== LISTA DE CUMPARATURI =====================
     // de fiecare data cand bifezi / debifezi un ingredient, refacem lista de cumparaturi
     const casute = document.querySelectorAll('#rd-ingrediente input');
     const text = document.getElementById('rd-cump-text');
@@ -134,7 +144,7 @@
     if (text) actualizeaza();
 
 
-    //---------------------------HARTA CU MAGAZINE---------------------------
+    // ===================== HARTA CU MAGAZINE =====================
     // folosim harta Google pusa direct in pagina (iframe) - fara cheie, fara cod pe server
     const zonaHarta = document.getElementById('rd-harta-zona');
     const harta = document.getElementById('rd-harta');
@@ -144,8 +154,7 @@
     // pune in iframe harta Google
     //  - mod "magazine": centrata pe tine, cu supermarketurile din jur
     //  - mod "eu": un pin rosu exact pe locatia ta
-    function arataHarta(mod)
-    {
+    function arataHarta(mod) {
         if (!locatie) {
             harta.src = 'https://maps.google.com/maps?q=supermarket&z=14&output=embed';
             return;
@@ -167,32 +176,34 @@
         });
     });
 
-    // cand apesi butonul  de sub lista de cumparaturi
-    butonHarta.addEventListener('click', function () {
-        zonaHarta.hidden = false;
-        zonaHarta.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        if (harta.src) return;   // harta e deja incarcata
+    // cand apesi butonul 📍 de sub lista de cumparaturi
+    if (butonHarta) {
+        butonHarta.addEventListener('click', function () {
+            zonaHarta.hidden = false;
+            zonaHarta.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (harta.src) return;   // harta e deja incarcata
 
-        if (!navigator.geolocation) {
-            arataHarta('magazine');
-            return;
-        }
-        navigator.geolocation.getCurrentPosition(
-            function (p) {
-                locatie = { lat: p.coords.latitude, lon: p.coords.longitude };
+            if (!navigator.geolocation) {
                 arataHarta('magazine');
-                document.getElementById('rd-harta-butoane').hidden = false;   // butoanele apar doar daca stim locatia
-                // ii spunem omului cat de exacta e locatia (pe laptop poate fi aproximativa)
-                document.getElementById('rd-precizie').textContent =
-                    'Locația ta e estimată cu o precizie de aproximativ ' + Math.round(p.coords.accuracy) + ' m.';
-            },
-            function () {
-                arataHarta('magazine');
-                document.getElementById('rd-precizie').textContent =
-                    'Nu am primit locația ta, așa că harta arată zona aproximativă.';
-            },
-            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-        );
-    });
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                function (p) {
+                    locatie = { lat: p.coords.latitude, lon: p.coords.longitude };
+                    arataHarta('magazine');
+                    document.getElementById('rd-harta-butoane').hidden = false;   // butoanele apar doar daca stim locatia
+                    // ii spunem omului cat de exacta e locatia (pe laptop poate fi aproximativa)
+                    document.getElementById('rd-precizie').textContent =
+                        'Locația ta e estimată cu o precizie de aproximativ ' + Math.round(p.coords.accuracy) + ' m.';
+                },
+                function () {
+                    arataHarta('magazine');
+                    document.getElementById('rd-precizie').textContent =
+                        'Nu am primit locația ta, așa că harta arată zona aproximativă.';
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        });
+    }
 </script>
 {% endblock %}

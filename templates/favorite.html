@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Favoritele mele - PyCook{% endblock %}
+
+{% block content %}
+<div class="home-container">
+    <h1>Favoritele mele ❤️</h1>
+    <p class="subtitle">Rețetele pe care le-ai salvat, ca să le găsești ușor.</p>
+
+    <div class="recipes-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+        {% for recipe in recipes %}
+            <a href="{% url 'recipe_detail' recipe.pk %}" class="recipe-card recipe-card-link">
+                {% if recipe.imagine %}
+                    <img src="{{ recipe.imagine.url }}" alt="{{ recipe.titlu }}" class="recipe-card-img">
+                {% else %}
+                    <div class="recipe-card-img recipe-card-img-gol"><span>{{ recipe.titlu|first|upper }}</span></div>
+                {% endif %}
+                <h3>{{ recipe.titlu }}</h3>
+                <p class="calories">{{ recipe.calorii_totale|floatformat:0 }} kcal · {{ recipe.timp_preparare_min }} min</p>
+                <span class="recipe-card-more">Vezi rețeta →</span>
+            </a>
+        {% empty %}
+            <p style="text-align: center; color: #666; grid-column: 1 / -1;">
+                Nu ai încă rețete favorite. Intră pe o rețetă și apasă „🤍 Adaugă la favorite”.
+            </p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
