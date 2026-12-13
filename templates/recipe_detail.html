@@ -69,7 +69,7 @@
             {% if ingrediente %}
                 <div class="rd-rezumat" id="rd-cumparaturi">
                     <p id="rd-cump-text"></p>
-                    <button type="button" class="rd-magazine" id="rd-magazine" hidden>📍 Arată magazinele din apropiere</button>
+                    <button type="button" class="rd-magazine" id="rd-magazine" hidden> Arată magazinele din apropiere</button>
                 </div>
             {% endif %}
         </section>
@@ -86,15 +86,15 @@
         </section>
     </div>
 
-    <!-- harta Google cu magazinele din apropiere (apare cand apesi butonul 📍) -->
+    <!-- harta Google cu magazinele din apropiere (apare cand apesi butonul ) -->
     <section class="rd-card rd-harta-zona" id="rd-harta-zona" hidden>
         <h2>Magazine în apropiere</h2>
         <p class="rd-hint" id="rd-precizie"></p>
 
         <!-- doua butoane: vezi magazinele din jur SAU unde esti tu (cu pin) -->
         <div class="rd-harta-butoane" id="rd-harta-butoane" hidden>
-            <button type="button" class="rd-harta-btn activ" data-mod="magazine">🛒 Magazine în jur</button>
-            <button type="button" class="rd-harta-btn" data-mod="eu">📍 Unde sunt eu</button>
+            <button type="button" class="rd-harta-btn activ" data-mod="magazine"> Magazine în jur</button>
+            <button type="button" class="rd-harta-btn" data-mod="eu"> Unde sunt eu</button>
         </div>
 
         <iframe id="rd-harta" class="rd-harta" loading="lazy" title="Magazine în apropiere"></iframe>
@@ -103,7 +103,7 @@
 </article>
 
 <script>
-    // ===================== LISTA DE CUMPARATURI =====================
+    //---------------------------LISTA DE CUMPARATURI---------------------------
     // de fiecare data cand bifezi / debifezi un ingredient, refacem lista de cumparaturi
     const casute = document.querySelectorAll('#rd-ingrediente input');
     const text = document.getElementById('rd-cump-text');
@@ -134,7 +134,7 @@
     if (text) actualizeaza();
 
 
-    // ===================== HARTA CU MAGAZINE =====================
+    //---------------------------HARTA CU MAGAZINE---------------------------
     // folosim harta Google pusa direct in pagina (iframe) - fara cheie, fara cod pe server
     const zonaHarta = document.getElementById('rd-harta-zona');
     const harta = document.getElementById('rd-harta');
@@ -144,7 +144,8 @@
     // pune in iframe harta Google
     //  - mod "magazine": centrata pe tine, cu supermarketurile din jur
     //  - mod "eu": un pin rosu exact pe locatia ta
-    function arataHarta(mod) {
+    function arataHarta(mod)
+    {
         if (!locatie) {
             harta.src = 'https://maps.google.com/maps?q=supermarket&z=14&output=embed';
             return;
@@ -166,7 +167,7 @@
         });
     });
 
-    // cand apesi butonul 📍 de sub lista de cumparaturi
+    // cand apesi butonul  de sub lista de cumparaturi
     butonHarta.addEventListener('click', function () {
         zonaHarta.hidden = false;
         zonaHarta.scrollIntoView({ behavior: 'smooth', block: 'start' });
